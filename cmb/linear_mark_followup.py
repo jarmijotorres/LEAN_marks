@@ -27,6 +27,7 @@ def load_config(path):
     """Load the ensemble configuration and retain its path for child workers."""
     path = Path(path).resolve()
     config = load_ensemble_config(path)
+    config["count"] = len(config["seeds"])
     config["config_path"] = str(path)
     return config
 
@@ -111,6 +112,14 @@ def replay_pair(config, index):
             if not np.allclose(hp.alm2cl(t_alm), reference_tt,
                                rtol=2e-5, atol=1e-12 * np.max(reference_tt)):
                 raise ValueError(f"Pair {index} {kind}: temperature replay differs from saved spectrum")
+            if config.get("unfiltered", False):
+                original = maps["T"] if kind == "lensed" else unlensed
+                original_alm = hp.map2alm(original, lmax=lmax, iter=1)
+                original = hp.alm2map(hp.almxfl(original_alm, ((ell >= 2) & (ell < 1000)).astype(float)),
+                                      config["nside"], lmax=lmax)
+                auto, ebina, t_alm = spectra_for_map(
+                    original, config["nside"], lmax, output_lmax, window, normalize=True
+                )
             controls_auto, controls_ebina = [], []
             for phase_seed in phase_seeds:
                 randomized_alm = phase_randomize_alm(t_alm, lmax, int(phase_seed))
@@ -139,20 +148,31 @@ def replay_pair(config, index):
     )
     output["master_seed"] = config["seeds"][index]
     output["bin_edges"] = edges
-    destination = folder / "linear_mark_followup.npz"
-    temporary = folder / "linear_mark_followup.npz.tmp"
+    output["temperature_lmin"] = 2 if config.get("unfiltered", False) else config["temperature_lmin"]
+    output["temperature_lmax_exclusive"] = 1000 if config.get("unfiltered", False) else config["lmax"] + 1
+    name = followup_name(config)
+    destination = folder / name
+    temporary = folder / (name + ".tmp")
     with temporary.open("wb") as stream:
         np.savez_compressed(stream, **output)
     temporary.replace(destination)
 
 
+def followup_name(config):
+    return "linear_mark_followup_unfiltered.npz" if config.get("unfiltered", False) else "linear_mark_followup.npz"
+
+
 def validated_followup(config, index):
-    path = pair_dir(config, index) / "linear_mark_followup.npz"
+    path = pair_dir(config, index) / followup_name(config)
     if not path.exists():
         return False
     with np.load(path) as data:
         return (int(data["master_seed"]) == config["seeds"][index]
-                and np.array_equal(data["bin_edges"], config["bin_edges"]))
+                and np.array_equal(data["bin_edges"], config["bin_edges"])
+                and (not config.get("unfiltered", False)
+                     or ("temperature_lmin" in data and int(data["temperature_lmin"]) == 2
+                         and "temperature_lmax_exclusive" in data
+                         and int(data["temperature_lmax_exclusive"]) == 1000)))
 
 
 def run(config, workers):
@@ -164,12 +184,15 @@ def run(config, workers):
                    NUMEXPR_NUM_THREADS="1", OMP_NUM_THREADS=str(config["threads"]))
         command = [sys.executable, "-m", "cmb.linear_mark_followup", "pair",
                    "--config", config["config_path"], "--index", str(index)]
+        if config.get("unfiltered", False):
+            command.append("--unfiltered")
         folder = pair_dir(config, index)
-        with (folder / "linear_mark_followup.log").open("w") as log:
+        log_path = folder / ("linear_mark_followup_unfiltered.log" if config.get("unfiltered", False) else "linear_mark_followup.log")
+        with log_path.open("w") as log:
             result = subprocess.run(command, env=env, stdout=log,
                                     stderr=subprocess.STDOUT, check=False)
         if result.returncode:
-            raise RuntimeError(f"Pair {index} failed; see {folder / 'linear_mark_followup.log'}")
+            raise RuntimeError(f"Pair {index} failed; see {log_path}")
         return index
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = [pool.submit(launch, i) for i in pending]
@@ -188,15 +211,17 @@ def diagnose(config):
     for index in range(config["count"]):
         if not validated_followup(config, index):
             continue
-        with np.load(pair_dir(config, index) / "linear_mark_followup.npz") as data:
+        with np.load(pair_dir(config, index) / followup_name(config)) as data:
             for key in fields:
                 samples[key].append(data[key])
             seeds.append(int(data["master_seed"]))
     if not seeds:
         raise ValueError("No completed linear-mark follow-up pairs")
     root = Path(config["output_dir"])
-    output = root / "linear_mark_followup_vectors.npz"
+    output = root / ("linear_mark_followup_unfiltered_vectors.npz" if config.get("unfiltered", False) else "linear_mark_followup_vectors.npz")
     np.savez_compressed(output, bin_edges=config["bin_edges"], master_seeds=seeds,
+                        temperature_lmin=2 if config.get("unfiltered", False) else config["temperature_lmin"],
+                        temperature_lmax_exclusive=1000 if config.get("unfiltered", False) else config["lmax"] + 1,
                         **{key: np.asarray(value) for key, value in samples.items()})
     print(f"Saved {len(seeds)}/{config['count']} pairs to {output}")
     return output
@@ -208,8 +233,10 @@ def main():
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--index", type=int)
     parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--unfiltered", action="store_true", help="replay with temperature multipoles 2 <= ell < 1000 for the linear mark and Ebina statistic")
     args = parser.parse_args()
     config = load_config(args.config.resolve())
+    config["unfiltered"] = args.unfiltered
     if args.action == "pair":
         if args.index is None or not 0 <= args.index < config["count"]:
             parser.error("pair requires a valid --index")

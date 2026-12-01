@@ -282,3 +282,16 @@ This second pass recreates maps and phase controls, so it requires significant
 compute time. Its aggregate output is `linear_mark_followup_vectors.npz` in
 the ensemble directory. The expected bispectrum null concerns the **ensemble
 mean** of the unpaired Ebina term; individual skies need not have zero values.
+
+### Ebina follow-up without the 600 temperature cutoff
+
+Replay the completed baseline pairs to measure the low-output-L cubic term:
+
+    python -m cmb.linear_mark_followup run --config configs/cmb_marked_log8_1000.json --unfiltered --workers 64
+    python -m cmb.linear_mark_followup diagnose --config configs/cmb_marked_log8_1000.json --unfiltered
+
+Both temperature legs use multipoles 2 ≤ ell < 1000, with per-map variance normalization
+and the baseline 2-arcmin smoothing sigma. This defines a different statistic
+from the ell>=600 marked spectrum. Each replay checks the original filtered
+temperature power, then writes separate `linear_mark_followup_unfiltered.npz`
+files and `linear_mark_followup_unfiltered_vectors.npz`. The run is resumable.
