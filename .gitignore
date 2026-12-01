@@ -10,6 +10,8 @@ __pycache__/
 /archive/cmb_pilots/run_*/
 /logs/
 *.out
+/cmb_*_diagnostics/*.png
+/cmb_example_maps/*.png
 
 # Local configuration and secrets
 .env
