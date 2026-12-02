@@ -16,46 +16,46 @@ The CMB lensing experiment is the main numerical demonstration. A periodic three
 
 ### 2.1 Field normalization and smoothing
 
-Let $t$ denote a mean-zero field and $s$ its smoothed counterpart. For the CMB, filter the temperature map and normalize each realization separately:
+Let $\delta$ denote a mean-zero field and $s$ its smoothed counterpart. For the CMB, filter the temperature map and normalize each realization separately:
 
 $$
-t=\frac{T_{\rm filtered}-\langle T_{\rm filtered}\rangle}{\sigma_{T_{\rm filtered}}},
-\qquad s_{\ell m}=W_\ell t_{\ell m},
+\delta=\frac{T_{\rm filtered}-\langle T_{\rm filtered}\rangle}{\sigma_{T_{\rm filtered}}},
+\qquad s_{\ell m}=W_\ell \delta_{\ell m},
 \qquad W_\ell=\exp\!\left[-\frac12\ell(\ell+1)\sigma_s^2\right].
 $$
 
-The contrast $t$ is dimensionless and has unit sample variance. It is an analysis variable rather than the physical temperature contrast relative to the mean CMB temperature. The smoothing acts on the temperature contrast used to define the position-dependent mark. The lensing potential enters the remapping, not this smoothing operation.
+The contrast $\delta$ is dimensionless and has unit sample variance. It is an analysis variable rather than the physical temperature contrast relative to the mean CMB temperature. The smoothing acts on the temperature contrast used to define the position-dependent mark. The lensing potential enters the remapping, not this smoothing operation.
 
 ### 2.2 Linear and nonlinear marked fields
 
 For $p=1,2$, define
 
 $$
-m_p(s)=(1+s)^p,\qquad F_p=(1+t)(1+s)^p,
+m_p(s)=(1+s)^p,\qquad F_p=(1+\delta)(1+s)^p,
 \qquad \mu_p=\langle F_p\rangle,
-\qquad \delta_m=F_p/\mu_p-1.
+\qquad \delta_{m,p}=F_p/\mu_p-1.
 $$
 
 The marked correlation function is
 
 $$
-M_p(\theta)=1+\langle f_p(\hat n_1)f_p(\hat n_2)\rangle,
+M_p(\theta)=1+\langle \delta_{m,p}(\hat n_1)\delta_{m,p}(\hat n_2)\rangle,
 \qquad \hat n_1\cdot\hat n_2=\cos\theta.
 $$
 
-We measure its harmonic counterpart, $C_L^{f_pf_p}$. Here $\ell$ labels input temperature modes and $L$ labels output modes of the product fields. For CMB temperature, the factor $1+t$ is an algebraic analogue of density weighting. The observable is a mean-normalized weighted-field auto-correlation; no division by the unmarked correlation is applied.
+We measure its harmonic counterpart, $C_L^{\delta_{m,p}\delta_{m,p}}$. Here $\ell$ labels input temperature modes and $L$ labels output modes of the product fields. For CMB temperature, the factor $1+\delta$ is an algebraic analogue of density weighting. The observable is a mean-normalized weighted-field auto-correlation; no division by the unmarked correlation is applied.
 
-For the linear mark, writing $u=\langle ts\rangle$ and taking $\langle t\rangle=\langle s\rangle=0$ gives
+For the linear mark, writing $u=\langle\delta s\rangle$ and taking $\langle\delta\rangle=\langle s\rangle=0$ gives
 
 $$
-F_1=1+t+s+ts,\qquad
-f_1=\frac{t+s+q}{1+u},\qquad q=ts-u.
+F_1=1+\delta+s+\delta s,\qquad
+\delta_{m,1}=\frac{\delta+s+q}{1+u},\qquad q=\delta s-u.
 $$
 
 Thus the linear-mark auto-correlation already includes $\langle q_1q_2\rangle$. The nonlinear mark adds further operators:
 
 $$
-F_2=1+t+2s+2ts+s^2+ts^2.
+F_2=1+\delta+2s+2\delta s+s^2+\delta s^2.
 $$
 
 Its auto-correlation contains additional four-field contractions and terms involving up to six fields before accounting for the realized normalization. A nonzero full nonlinear marked residual cannot, by itself, be assigned entirely to the trispectrum.
@@ -65,21 +65,21 @@ Its auto-correlation contains additional four-field contractions and terms invol
 The centered quadratic field isolates a specific four-point contraction:
 
 $$
-\xi_{qq}(\theta)=\xi_{tt}(\theta)\xi_{ss}(\theta)
-+\xi_{ts}(\theta)\xi_{st}(\theta)+T_q(\theta),
+\xi_{qq}(\theta)=\xi_{\delta\delta}(\theta)\xi_{ss}(\theta)
++\xi_{\delta s}(\theta)\xi_{s\delta}(\theta)+T_q(\theta),
 $$
 
 where
 
 $$
-T_q(\theta)=\langle t_1s_1t_2s_2\rangle_c.
+T_q(\theta)=\langle \delta_1s_1\delta_2s_2\rangle_c.
 $$
 
 Centering removes the same-position product $u^2$. The two remaining disconnected contractions form the Wick contribution,
 
 $$
-W^{qq}(\theta)=\xi_{tt}(\theta)\xi_{ss}(\theta)
-+\xi_{ts}(\theta)\xi_{st}(\theta).
+W^{qq}(\theta)=\xi_{\delta\delta}(\theta)\xi_{ss}(\theta)
++\xi_{\delta s}(\theta)\xi_{s\delta}(\theta).
 $$
 
 We calculate the connected projection as $T_q=\xi_{qq}-W^{qq}$ and transform it consistently to harmonic space:
@@ -95,16 +95,16 @@ This is a smoothing-weighted projection of the four-point function. Realization-
 For each map, construct both sign partners,
 
 $$
-F_{p,\pm}=(1\pm t)(1\pm s)^p,\qquad
-f_{p,\pm}=F_{p,\pm}/\mu_{p,\pm}-1,
+F_{p,\pm}=(1\pm\delta)(1\pm s)^p,\qquad
+\delta_{m,p,\pm}=F_{p,\pm}/\mu_{p,\pm}-1,
 \qquad \mu_{p,\pm}=\langle F_{p,\pm}\rangle,
 $$
 
 and average their auto-spectra:
 
 $$
-C_{p,L}^{\rm mark}=\frac12\left(C_L^{f_{p,+}f_{p,+}}+
-C_L^{f_{p,-}f_{p,-}}\right).
+C_{p,L}^{\rm mark}=\frac12\left(C_L^{\delta_{m,p,+}\delta_{m,p,+}}+
+C_L^{\delta_{m,p,-}\delta_{m,p,-}}\right).
 $$
 
 Sign pairing makes the measured statistic invariant under reversal of the input field. Each partner uses its own realized mean and is part of the same measurement, rather than an independent realization. Expansions of the normalized estimator must include those means.
@@ -119,7 +119,128 @@ For $p=1$, the zero-mean field gives $\mu_{1,+}=\mu_{1,-}=1+u$, hence $K_{1,q}=(
 
 ### 2.5 Cubic cross-statistic
 
-The unmarked–linear-mark cross-spectrum contains a cubic term proportional to $C_L^{tq}/(1+u)$ after its two-point terms are removed. Its ensemble mean tests the bispectrum projection accessible to this filter. We measure this term without sign pairing, because sign averaging would cancel the odd statistic by construction. The linear-mark auto-spectrum and this cross-spectrum therefore probe different orders of the underlying correlations.
+The unmarked–linear-mark cross-spectrum contains a cubic term proportional to $C_L^{\delta q}/(1+u)$ after its two-point terms are removed. Its ensemble mean tests the bispectrum projection accessible to this filter. We measure this term without sign pairing, because sign averaging would cancel the odd statistic by construction. The linear-mark auto-spectrum and this cross-spectrum therefore probe different orders of the underlying correlations.
+
+### 2.6 Marked correlation function trispectrum
+
+The following derivation connects the lensed temperature to the connected four-point component of the linear and nonlinear marked auto-spectra. Draw a Gaussian primary temperature $T$ independently of the lensing potential $\phi$. Schematically, the remapped temperature is
+
+$$
+\widetilde T(\hat n)=T(\hat n+\nabla\phi(\hat n)).
+$$
+
+The spherical remapping is performed numerically. Filter and normalize each lensed or unlensed map separately to obtain $\delta$, as in Section 2.1, then apply the linear smoothing window to obtain $s$. In this section $T_q$ denotes a connected four-point projection and is distinct from the temperature $T$.
+
+#### Linear mark: $p=1$
+
+The linear mark gives the simplest example. With $u=\langle\delta s\rangle$ and $q=\delta s-u$, the weighted field and its normalized contrast are
+
+$$
+F_1=(1+\delta)(1+s)=1+\delta+s+\delta s,
+\qquad
+\delta_{m,1}=\frac{\delta+s+q}{1+u}.
+$$
+
+Both $\delta$ and $s$ change sign when the input field is reversed, while $q$ and $u$ do not. The two sign partners therefore have the same mean $1+u$ and satisfy
+
+$$
+\delta_{m,1,\pm}=\frac{q\pm(\delta+s)}{1+u}.
+$$
+
+Averaging their auto-correlations cancels the cross terms between $q$ and $\delta+s$. The resulting angular correlation is exactly
+
+$$
+M_1(\theta)-1
+=\frac{\xi_{\delta\delta}+\xi_{\delta s}+\xi_{s\delta}+\xi_{ss}+\xi_{qq}}{(1+u)^2},
+$$
+
+where each correlation on the right is evaluated at $\theta$. Equivalently, for output multipole $L$,
+
+$$
+C_{1,L}^{\rm mark}
+=\frac{C_L^{\delta\delta}+2C_L^{\delta s}+C_L^{ss}+C_L^{qq}}{(1+u)^2}.
+$$
+
+Although the mark itself is linear in $s$, density-style weighting introduces the quadratic field $q$. Its correlation contains four factors of the original field. Using the Wick decomposition from Section 2.3,
+
+$$
+\xi_{qq}=\underbrace{\xi_{\delta\delta}\xi_{ss}
++\xi_{\delta s}\xi_{s\delta}}_{W^{qq}}
++\underbrace{\langle\delta_1s_1\delta_2s_2\rangle_c}_{T_q}.
+$$
+
+Thus the explicit connected four-point contribution to the linear marked spectrum is exactly $K_{1,q}T_{q,L}$, where $K_{1,q}=(1+u)^{-2}$. The full $q$ spectrum also contains $W_L^{qq}$, which is generally nonzero even for a Gaussian field. The coefficient must be evaluated for each map or control before forming residuals; a full linear-mark residual should not automatically be equated with this connected term.
+
+#### Nonlinear mark: $p=2$
+
+For $p=2$, the exact expansion of the weighted field is
+
+$$
+F_2=(1+\delta)(1+s)^2
+=1+\delta+2s+2\delta s+s^2+\delta s^2.
+$$
+
+The normalized marked correlation is $M_2(\theta)=1+\langle \delta_{m,2,1}\delta_{m,2,2}\rangle$. Its two factors contain products of up to six underlying fields before accounting for the realized normalization. For the sign-paired measurement, write
+
+$$
+F_{2,\pm}=1+Y\pm X,\qquad
+X=\delta+2s+\delta s^2,\qquad Y=2\delta s+s^2.
+$$
+
+With $X_c=X-\langle X\rangle$, $Y_c=Y-\langle Y\rangle$, and $\mu_\pm=\langle F_{2,\pm}\rangle$, each normalized sign partner is exactly
+
+$$
+\delta_{m,2,\pm}=\frac{Y_c\pm X_c}{\mu_\pm}.
+$$
+
+Consequently, its sign-averaged spectrum is
+
+$$
+C_{2,L}^{\rm mark}
+=A(C_L^{X_cX_c}+C_L^{Y_cY_c})+B C_L^{X_cY_c},
+\quad
+A=\frac12(\mu_+^{-2}+\mu_-^{-2}),\quad
+B=\mu_+^{-2}-\mu_-^{-2}.
+$$
+
+The separate realized normalizations are retained, so the cross-term need not vanish for an individual map. Define
+
+$$
+q=\delta s-\langle\delta s\rangle,\qquad
+r=s^2-\langle s^2\rangle.
+$$
+
+Then $Y_c=2q+r$ and $C_L^{Y_cY_c}=4C_L^{qq}+4C_L^{qr}+C_L^{rr}$. Thus the spectrum contains $K_{2,q}C_L^{qq}$, with the exact coefficient $K_{2,q}=4A=2(\mu_+^{-2}+\mu_-^{-2})$, alongside the remaining terms.
+
+To see the four-point content of $C_L^{qq}$, consider two positions. For mean-zero fields, the moment–cumulant decomposition gives
+
+$$
+\begin{aligned}
+\langle\delta_1s_1\delta_2s_2\rangle={}&
+\langle\delta_1s_1\rangle\langle\delta_2s_2\rangle
++\langle\delta_1\delta_2\rangle\langle s_1s_2\rangle\\
+&+\langle\delta_1s_2\rangle\langle s_1\delta_2\rangle
++\langle\delta_1s_1\delta_2s_2\rangle_c.
+\end{aligned}
+$$
+
+The first three products are the disconnected, or Wick, terms. Since $\langle q_1q_2\rangle=\langle\delta_1s_1\delta_2s_2\rangle-\langle\delta s\rangle^2$, centering removes the first product. With $\xi_{\delta s}(\theta)=\langle\delta_1s_2\rangle$, the remaining two products and connected part give the decomposition in Section 2.3. In harmonic space it is
+
+$$
+C_L^{qq}=W_L^{qq}+T_{q,L}.
+$$
+
+The connected term $T_{q,L}$ is a smoothing-weighted, collapsed projection of the trispectrum, not the full trispectrum. A Gaussian field has a nonzero $C_L^{qq}$ through the Wick terms even though its ensemble connected four-point function vanishes. At finite sample size, the Wick-subtracted estimator fluctuates and must be assessed against the controls and unlensed ensemble.
+
+For a statistic $S$, let $R_i^a[S]$ be its map-minus-mean-phase-control residual for map class $a$, and let $D_i[S]=R_i^{\rm len}[S]-R_i^{\rm unlen}[S]$, as defined in Section 3.3. Evaluate $K_{2,q}T_{q,L}$ separately for every map and control before forming the residual. The measured decomposition is the exact bookkeeping identity
+
+$$
+D_i[C_{2,L}^{\rm mark}]
+=D_i[K_{2,q}T_{q,L}]
++D_i[C_{2,L}^{\rm mark}-K_{2,q}T_{q,L}].
+$$
+
+The remainder contains the disconnected $q$ contribution and the other operator and normalization terms; it cannot in general be assigned to one correlation order. A nonzero full response alone does not isolate the connected $q$ contribution.
 
 ## 3. Controlled CMB lensing experiment
 
@@ -215,19 +336,19 @@ Both marks have positive mean paired residuals in all eight output bins. The val
 | $[560,800)$ | 0.842 | 2.405 | 0.989 |
 | $[800,1200)$ | 0.038 | 3.014 | 0.044 |
 
-The linear response is consistent with its quadratic $ts$ operator. The nonlinear connected-$q$ projection supplies an explicit four-point contribution, while the remainder contains other contractions and potentially higher even orders. A numerical isolation and uncertainty assessment of the linear connected term should accompany its operator-level interpretation before assigning the entire linear residual to that term.
+The linear response is consistent with its quadratic $\delta s$ operator. The nonlinear connected-$q$ projection supplies an explicit four-point contribution, while the remainder contains other contractions and potentially higher even orders. A numerical isolation and uncertainty assessment of the linear connected term should accompany its operator-level interpretation before assigning the entire linear residual to that term.
 
 The comparison is in [the marked-spectrum figure](cmb_1000_diagnostics/marked_1000_comparison.png). The matched vectors are stored in `cmb_1000_diagnostics/ensemble_vectors_1000.npz` and `cmb_1000_diagnostics/linear_mark_followup_vectors_1000.npz`, with identical ordered seeds and output bins.
 
 ### 5.2 Cubic response and empirical null comparison
 
-The unpaired cubic cross-term has lensed and unlensed ensemble means consistent with zero within estimated standard errors in the two bins reaching $L\ge600$. The first of these, $[560,800)$, straddles the temperature cutoff. Lower output bins are strongly suppressed by the input filter on the unmarked leg and do not independently validate a zero bispectrum.
+For the baseline temperature passband, the unpaired cubic cross-term has lensed and unlensed ensemble means consistent with zero within estimated standard errors in the two bins reaching $L\ge600$. The first of these, $[560,800)$, straddles the temperature cutoff. Lower output bins are strongly suppressed by the input filter on the unmarked leg and do not independently validate a zero bispectrum. A separate ten-pair pilot using the broader temperature range $2\le\ell<1000$ also finds the paired lensed-minus-unlensed cubic term consistent with zero within estimated standard errors. This is a preliminary check of the accessible cubic projection, rather than proof that every bispectrum configuration vanishes; its uncertainty is based on only ten independent pairs.
 
 At the empirical 95th percentile of the unlensed scores, 799 of 1000 linear-mark lensed skies and 883 of 1000 nonlinear-mark lensed skies exceed their respective thresholds. These are exploratory discrimination fractions estimated from finite simulations.
 
 For the matched 5-arcmin nonlinear run, 197 of 1000 lensed skies exceed the corresponding 95th-percentile unlensed threshold. The three individual-sky score distributions are shown on a common empirical null-rank scale in [the individual-sky comparison](cmb_1000_diagnostics/mean_lensed_common_null_scale.png). Each uses its own five-fold unlensed covariance fit with 10% diagonal shrinkage. The matched null distributions coincide on this display by construction.
 
-Scoring the mean lensed vector against the individual-sky null gives approximate empirical tails $p\simeq0.078$ and $p\simeq0.031$ for the linear and nonlinear marks, respectively. These values use each mark's own covariance and are not ensemble-mean significances. The mean vector uses the full null covariance fit, whereas null scores are held out, so the comparison is approximate. See [the two-mark null figure](cmb_1000_diagnostics/mean_lensed_null_two_marks.png). The [mean-vector common-rank display](cmb_1000_diagnostics/mean_vector_common_null_scale.png) maps empirical ranks to a common scale; agreement of its null histograms follows from that transformation.
+The median empirical upper-tail rank across individual lensed skies is approximately $p=0.007$ for the linear mark at $2'$ smoothing, $p=0.002$ for the nonlinear mark at $2'$, and $p=0.223$ for the nonlinear mark at $5'$. These summarize the median of individual-sky ranks against each configuration's held-out unlensed scores; they are not significances of an ensemble mean. The [median-sky figure](cmb_1000_diagnostics/median_lensed_common_null_scale.png) maps these ranks to a common scale. The common null display coincides by construction under this rank mapping. The finite simulation sample and shared fold fits make these exploratory empirical tail estimates.
 
 ## 6. Smoothing robustness and numerical validation
 
@@ -253,9 +374,31 @@ A finite output range defines a band-limited correlation. Quadratic and cubic pr
 
 An earlier single-realization angular–harmonic consistency check reproduced the connected residual spectra to $2.7\times10^{-14}$ in absolute spectrum units over $40\le L<3000$. This validates the transform for that calculation. Matched realizations at finer resolution and varied output truncation remain necessary to establish stable scales, especially for small-angle correlations. Archive the transform iterations, pixel-window convention, configuration, and software revision with the measurements.
 
-## 7. Discussion and conclusions
+## 7. Relation to quadratic CMB trispectrum statistics
 
-The operator decomposition explains why both linear and nonlinear marked auto-correlations can respond to a trispectrum: density-style weighting introduces $ts$ even for a linear mark. The controlled lensing ensemble provides a physical example in which sign symmetry removes the ensemble bispectrum while lensing produces a connected four-point function. The marked residuals and explicit quadratic-field projection connect that mechanism to the measured observables.
+Hu's [*The Angular Trispectrum of the CMB*](https://arxiv.org/abs/astro-ph/0105117) develops full-sky quadratic statistics whose power spectra compress the temperature four-point function. In particular, Sections IV.A and IV.C describe products of filtered temperature fields and the separation of their spectra into a connected trispectrum projection and a disconnected Gaussian contribution. Our $q=\delta s-\langle\delta s\rangle$ is a member of this broad class: $\delta$ carries the temperature passband, while $s$ applies the additional smoothing window $W_\ell$. The Wick term $W_L^{qq}$ plays the role of the disconnected contribution, and $T_{q,L}$ is the corresponding connected projection.
+
+In flat-sky notation, omitting the removed mean mode, the quadratic field is schematically
+
+$$
+q(\mathbf L)=\int\frac{d^2\ell}{(2\pi)^2}\,
+\delta(\boldsymbol\ell)\delta(\mathbf L-\boldsymbol\ell)
+W_{|\mathbf L-\boldsymbol\ell|}.
+$$
+
+Interchanging the two factors gives the equivalent symmetrized pair weight $[W_\ell+W_{|\mathbf L-\boldsymbol\ell|}]/2$. Thus the smoothing window selects a particular weighted combination of temperature-mode pairs and hence a particular trispectrum projection. The $2'$ and $5'$ choices probe different projections; their measured difference is not an invariance test.
+
+The linear mark illustrates a known mechanism rather than a new quadratic construction: density-style weighting makes its marked field quadratic even though the mark is linear. Our contribution is to identify and measure this structure in the normalized marked auto-correlations and their matched-control responses. The nonlinear mark adds other operators and contractions; neither its larger response nor its exploratory discrimination fraction alone establishes additional cosmological information.
+
+Hu also studies a lensing-specific quadratic estimator built from the divergence of a filtered temperature-weighted temperature gradient. His weights are optimized for the lensing response and assumed total temperature power under the approximations stated in that paper. Our scalar $q$ is not automatically that optimized estimator. A comparison of information would require applying a standard lensing reconstruction to the same simulations and measuring its joint covariance with the marked statistics.
+
+Hu's discussion of non-overlapping input-multipole subsets suggests a further consistency test: cross-correlate quadratic fields constructed from disjoint temperature bands. Under ideal full-sky Gaussian assumptions, their disconnected cross-bias vanishes, while lensing can correlate the two fields. This would be an independent check of the connected response, with a sensitivity cost from splitting the modes, and requires new calculations.
+
+Finally, our maps are divided by their realized standard deviations and the marked fields by their realized means. These random normalizations are not automatically included in standard fixed-filter quadratic formulas. They must be retained in any direct analytical or numerical comparison with Hu's estimators.
+
+## 8. Discussion and conclusions
+
+The operator decomposition explains why both linear and nonlinear marked auto-correlations can respond to a trispectrum: density-style weighting introduces $\delta s$ even for a linear mark. The controlled lensing ensemble provides a physical example in which sign symmetry removes the ensemble bispectrum while lensing produces a connected four-point function. The marked residuals and explicit quadratic-field projection connect that mechanism to the measured observables.
 
 The baseline shows nonzero mean marked responses and a measured nonlinear connected-four-point component. The strength of the null rejection for that component must be reported with its own covariance. Larger nonlinear amplitudes and the current exploratory null-discrimination fractions do not establish independent cosmological information. The smoothing comparison shows substantial amplitude dependence; resolution checks remain needed to delimit the robustness of the claimed contribution.
 
@@ -263,7 +406,7 @@ The results apply to the stated full-sky, noiseless model and normalization. Rea
 
 ## Appendix A. Supporting periodic three-dimensional example
 
-For a mean-zero periodic field $\delta$, define $s(\mathbf k)=\exp(-k^2R^2/2)\delta(\mathbf k)$ and use the same $p=1,2$ marked-field definitions with $t$ replaced by $\delta$. The initial nonlinear demonstration fixes $R=10$ and $p=2$. A sign-symmetric injection is
+For a mean-zero periodic field $\delta$, define $s(\mathbf k)=\exp(-k^2R^2/2)\delta(\mathbf k)$ and use the same $p=1,2$ marked-field definitions. The initial nonlinear demonstration fixes $R=10$ and $p=2$. A sign-symmetric injection is
 
 $$
 \delta_A=g+A\left(g^3-3\langle g^2\rangle g\right),
