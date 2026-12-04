@@ -23,10 +23,10 @@ from cmb.core import bin_spectrum, phase_randomize_alm
 from cmb.marked_ensemble_pilot import complete, load_config as load_ensemble_config, pair_dir
 
 
-def load_config(path):
+def load_config(path, count=None):
     """Load the ensemble configuration and retain its path for child workers."""
     path = Path(path).resolve()
-    config = load_ensemble_config(path)
+    config = load_ensemble_config(path, count=count)
     config["count"] = len(config["seeds"])
     config["config_path"] = str(path)
     return config
@@ -233,7 +233,8 @@ def diagnose(config):
     if not seeds:
         raise ValueError("No completed linear-mark follow-up pairs")
     root = Path(config["output_dir"])
-    output = root / ("linear_mark_followup_unfiltered_vectors.npz" if config.get("unfiltered", False) else "linear_mark_followup_vectors.npz")
+    suffix = f"_{config['count']}" if config["count"] != 1000 else ""
+    output = root / (f"linear_mark_followup_unfiltered_vectors{suffix}.npz" if config.get("unfiltered", False) else f"linear_mark_followup_vectors{suffix}.npz")
     np.savez_compressed(output, bin_edges=config["bin_edges"], master_seeds=seeds,
                         temperature_lmin=2 if config.get("unfiltered", False) else config["temperature_lmin"],
                         temperature_lmax_exclusive=1000 if config.get("unfiltered", False) else config["lmax"] + 1,
@@ -247,10 +248,11 @@ def main():
     parser.add_argument("action", choices=("run", "pair", "diagnose"))
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--index", type=int)
+    parser.add_argument("--count", type=int, help="process the first N configured ensemble seeds")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--unfiltered", action="store_true", help="replay with temperature multipoles 2 <= ell < 1000 for the linear mark and Ebina statistic")
     args = parser.parse_args()
-    config = load_config(args.config.resolve())
+    config = load_config(args.config.resolve(), count=args.count)
     config["unfiltered"] = args.unfiltered
     if args.action == "pair":
         if args.index is None or not 0 <= args.index < config["count"]:

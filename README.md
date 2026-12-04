@@ -326,17 +326,19 @@ env["OMP_NUM_THREADS"] = "4"
 subprocess.run([
     sys.executable, "-m", "cmb.linear_mark_followup", "run",
     "--config", "configs/cmb_marked_log8_1000.json",
+    "--count", "200",
     "--workers", "64",
 ], cwd=repo, env=env, check=True)
 subprocess.run([
     sys.executable, "-m", "cmb.linear_mark_followup", "diagnose",
     "--config", "configs/cmb_marked_log8_1000.json",
+    "--count", "200",
 ], cwd=repo, env=env, check=True)
 ```
 
-The updated worker detects prior follow-up files that lack the `xq` fields and
+The 200-map run uses the first 200 seeds from the configured 1000-seed sequence. Its aggregate is saved as `linear_mark_followup_vectors_200.npz`, preserving any 1000-map aggregate. The updated worker detects prior follow-up files that lack the `xq` fields and
 replays those pairs. Aggregate outputs are written beside the ensemble as
-`linear_mark_followup_vectors.npz`; inspect `lensed_xq_bispectrum`,
+`linear_mark_followup_vectors_200.npz`; inspect `lensed_xq_bispectrum`,
 `unlensed_xq_bispectrum`, their `_residual` versions, and
 `paired_xq_residual`. Run the same commands with `--unfiltered` only for the
 separate broad-passband pilot, not the baseline 1000-map calculation.
