@@ -295,3 +295,48 @@ and the baseline 2-arcmin smoothing sigma. This defines a different statistic
 from the ell>=600 marked spectrum. Each replay checks the original filtered
 temperature power, then writes separate `linear_mark_followup_unfiltered.npz`
 files and `linear_mark_followup_unfiltered_vectors.npz`. The run is resumable.
+
+### Explicit linear-mark bispectrum cross terms for the 1000-pair ensemble
+
+The baseline follow-up now saves two cubic diagnostics for each lensed and
+unlensed map: the unmarked-to-quadratic cross-spectrum
+`C_L^{tq}/mu_plus` (the Ebina projection) and the `x-q` cross term
+`C_L^{xq}/mu_plus^2`, where `x=t+s`, `q=t*s-mean(t*s)`. Each has ten
+phase-randomized controls per map; the stored residual subtracts their mean.
+`paired_xq_residual` is the lensed residual minus the matched unlensed
+residual. This makes the expected ensemble-zero cubic term directly testable.
+The sign-paired linear auto-spectrum cancels its odd `x-q` term by
+construction, so use the explicit `xq` vectors for that check.
+
+Run this from a Jupyter notebook on NERSC after the 1000 map pairs are
+complete. The cell launches the worker pool as a subprocess with 64 workers,
+then aggregates the saved per-pair vectors:
+
+```python
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+repo = Path.home() / "MarkedCorrelationNL_Trispectrum"
+env = os.environ.copy()
+env["OPENBLAS_NUM_THREADS"] = "1"
+env["OMP_NUM_THREADS"] = "4"
+
+subprocess.run([
+    sys.executable, "-m", "cmb.linear_mark_followup", "run",
+    "--config", "configs/cmb_marked_log8_1000.json",
+    "--workers", "64",
+], cwd=repo, env=env, check=True)
+subprocess.run([
+    sys.executable, "-m", "cmb.linear_mark_followup", "diagnose",
+    "--config", "configs/cmb_marked_log8_1000.json",
+], cwd=repo, env=env, check=True)
+```
+
+The updated worker detects prior follow-up files that lack the `xq` fields and
+replays those pairs. Aggregate outputs are written beside the ensemble as
+`linear_mark_followup_vectors.npz`; inspect `lensed_xq_bispectrum`,
+`unlensed_xq_bispectrum`, their `_residual` versions, and
+`paired_xq_residual`. Run the same commands with `--unfiltered` only for the
+separate broad-passband pilot, not the baseline 1000-map calculation.

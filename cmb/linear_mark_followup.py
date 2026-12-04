@@ -33,7 +33,7 @@ def load_config(path):
 
 
 def spectra_for_map(values, nside, lmax, output_lmax, window, normalize):
-    """Return sign-paired linear auto, unpaired Ebina cubic, and temperature alm.
+    """Return sign-paired linear auto, unpaired cubic terms, and temperature alm.
 
     Ebina is the +mark unmarked--marked cross after subtracting the exact
     two-point contribution: C_L[t, ts-<ts>]/< (1+t)(1+s) >.
@@ -68,7 +68,11 @@ def spectra_for_map(values, nside, lmax, output_lmax, window, normalize):
     ell_out, emm_out = hp.Alm.getlm(output_lmax)
     t_out = t_alm[hp.Alm.getidx(lmax, ell_out, emm_out)]
     ebina = hp.alm2cl(t_out, q_alm) / mu_plus
-    return auto, ebina, t_alm
+    # Explicit x-q cross term in the + linear-mark auto-spectrum. This is
+    # an odd/cubic contribution and should average to zero for the symmetric
+    # Gaussian-primary, independent-lensing-potential ensemble.
+    xq = c_xq / mu_plus**2
+    return auto, ebina, xq, t_alm
 
 
 def replay_pair(config, index):
@@ -104,7 +108,7 @@ def replay_pair(config, index):
                 filtered_alm = hp.map2alm(values, lmax=lmax, iter=1)
                 values = hp.alm2map(hp.almxfl(filtered_alm, passband),
                                     config["nside"], lmax=lmax)
-            auto, ebina, t_alm = spectra_for_map(
+            auto, ebina, xq, t_alm = spectra_for_map(
                 values, config["nside"], lmax, output_lmax, window, normalize=True
             )
             # Detect a replay mismatch before trusting the new descriptors.
@@ -117,34 +121,43 @@ def replay_pair(config, index):
                 original_alm = hp.map2alm(original, lmax=lmax, iter=1)
                 original = hp.alm2map(hp.almxfl(original_alm, ((ell >= 2) & (ell < 1000)).astype(float)),
                                       config["nside"], lmax=lmax)
-                auto, ebina, t_alm = spectra_for_map(
+                auto, ebina, xq, t_alm = spectra_for_map(
                     original, config["nside"], lmax, output_lmax, window, normalize=True
                 )
-            controls_auto, controls_ebina = [], []
+            controls_auto, controls_ebina, controls_xq = [], [], []
             for phase_seed in phase_seeds:
                 randomized_alm = phase_randomize_alm(t_alm, lmax, int(phase_seed))
                 randomized = hp.alm2map(randomized_alm, config["nside"], lmax=lmax)
-                control_auto, control_ebina, _ = spectra_for_map(
+                control_auto, control_ebina, control_xq, _ = spectra_for_map(
                     randomized, config["nside"], lmax, output_lmax, window,
                     normalize=False,
                 )
                 controls_auto.append(bin_spectrum(control_auto, edges))
                 controls_ebina.append(bin_spectrum(control_ebina, edges))
+                controls_xq.append(bin_spectrum(control_xq, edges))
             auto = bin_spectrum(auto, edges)
             ebina = bin_spectrum(ebina, edges)
+            xq = bin_spectrum(xq, edges)
             controls_auto = np.asarray(controls_auto)
             controls_ebina = np.asarray(controls_ebina)
+            controls_xq = np.asarray(controls_xq)
             output[f"{kind}_linear_auto"] = auto
             output[f"{kind}_linear_auto_controls"] = controls_auto
             output[f"{kind}_linear_auto_residual"] = auto - controls_auto.mean(axis=0)
             output[f"{kind}_ebina_bispectrum"] = ebina
             output[f"{kind}_ebina_controls"] = controls_ebina
             output[f"{kind}_ebina_residual"] = ebina - controls_ebina.mean(axis=0)
+            output[f"{kind}_xq_bispectrum"] = xq
+            output[f"{kind}_xq_controls"] = controls_xq
+            output[f"{kind}_xq_residual"] = xq - controls_xq.mean(axis=0)
     output["paired_linear_auto_residual"] = (
         output["lensed_linear_auto_residual"] - output["unlensed_linear_auto_residual"]
     )
     output["paired_ebina_residual"] = (
         output["lensed_ebina_residual"] - output["unlensed_ebina_residual"]
+    )
+    output["paired_xq_residual"] = (
+        output["lensed_xq_residual"] - output["unlensed_xq_residual"]
     )
     output["master_seed"] = config["seeds"][index]
     output["bin_edges"] = edges
@@ -167,7 +180,7 @@ def validated_followup(config, index):
     if not path.exists():
         return False
     with np.load(path) as data:
-        return (int(data["master_seed"]) == config["seeds"][index]
+        return ("paired_xq_residual" in data and int(data["master_seed"]) == config["seeds"][index]
                 and np.array_equal(data["bin_edges"], config["bin_edges"])
                 and (not config.get("unfiltered", False)
                      or ("temperature_lmin" in data and int(data["temperature_lmin"]) == 2
@@ -205,7 +218,9 @@ def diagnose(config):
     fields = ("lensed_linear_auto_residual", "unlensed_linear_auto_residual",
               "paired_linear_auto_residual", "lensed_ebina_bispectrum",
               "unlensed_ebina_bispectrum", "lensed_ebina_residual",
-              "unlensed_ebina_residual", "paired_ebina_residual")
+              "unlensed_ebina_residual", "paired_ebina_residual",
+              "lensed_xq_bispectrum", "unlensed_xq_bispectrum",
+              "lensed_xq_residual", "unlensed_xq_residual", "paired_xq_residual")
     samples = {key: [] for key in fields}
     seeds = []
     for index in range(config["count"]):
